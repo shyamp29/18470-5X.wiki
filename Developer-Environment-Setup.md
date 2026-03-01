@@ -1,3 +1,9 @@
+# General Setup
+* Clone this repository using SSH or HTTPS
+* Backend is located under `$REPOSITORY_HOME/server`, refer to [[Developer-Environment-Setup#backend-setup]]
+* Frontend is located under `$REPOSITORY_HOME/client`, refer to [[Developer-Environment-Setup#frontend-setup]]
+* Database should already be set up publicly, refer to [[Developer-Environment-Setup#database]] to create a local mock database for testing.
+
 # Backend Setup
 ## Python
 We are using the latest current Python version (**3.14.3**). 
