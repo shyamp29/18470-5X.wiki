@@ -35,5 +35,5 @@ We use NPM for JavaScript package management and Vite for our build tool.
    ```
 2. **Run the Development Server:**
    ```bash
-   npm run dev
+   npm start
    ```
