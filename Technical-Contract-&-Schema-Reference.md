@@ -62,7 +62,7 @@ Hardware capacity is a global quantity shared across all user projects. Only two
 
 Invariant: For every HardwareSet document, availability + SUM(checkedOutBy.values) == capacity must always hold. The backend is responsible for enforcing this atomically.
  
-# Backend API Contract
+# Backend API Specification
 All endpoints are prefixed with /api. Requests and responses use JSON. The Authorization header carries the session token (Bearer <token>) for protected routes. The backend team must implement these endpoints; the QA team validates them against this contract.
 
 ## Auth Endpoints
