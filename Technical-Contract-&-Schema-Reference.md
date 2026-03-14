@@ -62,6 +62,7 @@ All endpoints are prefixed with /api. Requests and responses use JSON. The Autho
 
 ## Field mapping from frontend state:
 | Frontend State | Field | Sent To |
+|----------------|-------|---------|
 | signupProps.userName | `userName` | POST /register |
 | signupProps.email | `email` | POST /register POST / forgot-id and POST /forgot-password | 
 | signupProps.password | `password` | POST /register | 
