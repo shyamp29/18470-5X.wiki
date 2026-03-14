@@ -4,20 +4,6 @@ This document is the authoritative reference for all teams building the Hardware
 
 ***
 
-The system must satisfy the following Stakeholder Needs:
-
-| ID | Stakeholder Need |
-|----|-----------------|
-| SN0 | Accepted quality and reliability metrics |
-| SN1 | Create and maintain secure user accounts and projects on the system |
-| SN2 | View the status of all hardware resources in the system |
-| SN3 | Request available hardware resources |
-| SN4 | Checkout and manage these resources |
-| SN5 | Check-in the resources and get status of all hardware resources in the system |
-| SN6 | Deliver PoC within schedule constraints, with support for scalability |
-
-***
-
 # Database Schema  (MongoDB)
 The backend team will stand up a mock MongoDB instance for Sprint 1. All three collections below must be defined before any API endpoints are implemented. Schemas should be treated as contracts — any structural change requires notification to the Integration Lead and Frontend team.
 
@@ -68,13 +54,28 @@ All endpoints are prefixed with /api. Requests and responses use JSON. The Autho
 ## Auth Endpoints
 | Method | Endpoint | Purpose | Request Body | Response |
 |--------|----------|---------|--------------|----------|
-| `POST` | `/api/users/register` | Create new user account | `{ "userid", "password" }` | `{ "message", "userid" }` |
-| `POST` | `/api/users/login` | Authenticate user, return token | `{ "userid", "password" }` | `{ "token", "userid" }` |
+| `POST` | `/api/users/register` | Create new user account | ` account{ "userName", "email", "password" }` | `{ "message", "userid" }` |
+| `POST` | `/api/users/login` | Authenticate user, return token | `{ "userid", "password" }` | `{ "token", "userId", "userName" }` |
 | `POST` | `/api/users/logout` | Invalidate session token | Bearer token (header) | `{ "message" }` |
+| `POST` | `/api/users/forgot-id` | passwordSend password reset link to email | `{ "email" }` | `{ "message" }` |
+| `POST` | `/api/users/forgot-password` | passwordSend password reset link to email | `{ "email" }` | `{ "message" }` |
 
+## Field mapping from frontend state:
+| Frontend State | Field | Sent To |
+| signupProps.userName | `userName` | POST /register |
+| signupProps.email | `email` | POST /register POST / forgot-id and POST /forgot-password | 
+| signupProps.password | `password` | POST /register | 
+| signupProps.confirmPassword | — | Client-side validation only, never sent |
+| loginProps.userId | `userId` | POST /login | 
+| loginProps.password | password | POST /login |
+| email (forgot password state) | `email` | POST /forgot-password|
+
+
+- `confirmPassword` must equal `password` on the client before the register request is fired; backend does not receive or validate it.
 - Register hashes the password with bcrypt before storing — the raw password is discarded immediately.
-- Login returns a JWT or session token; frontend stores this and passes it in all subsequent protected requests.
+- Login returns a JWT or session token; the frontend stores this and passes it in all subsequent protected requests.
 - Return HTTP `409` if `userid` already exists on register; HTTP `401` for invalid credentials on login.
+- Forgot-password always returns `200 OK` regardless of whether the email exists (prevents user enumeration).
 
 ## Project Endpoints
 | Method | Endpoint | Purpose | Request Body | Response |
@@ -107,7 +108,7 @@ All endpoints are prefixed with /api. Requests and responses use JSON. The Autho
 | `400 Bad Request` | Validation error or over-checkin | `{ "error": "Cannot check in more than checked out" }` |
 | `401 Unauthorized` | Missing or invalid token | `{ "error": "Authentication required" }` |
 | `404 Not Found` | Resource does not exist | `{ "error": "Project not found" }` |
-| `409 Conflict` | Duplicate `userid` or `projectID` | `{ "error": "userid already exists" }` |
+| `409 Conflict` | Duplicate `userid`, `email` or `projectID` | `{ "error": "userName already exists" }` |
 | `500 Server Error` | Unexpected failure | `{ "error": "Internal server error" }` |
 
 ---
