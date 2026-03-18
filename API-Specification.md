@@ -23,6 +23,9 @@ Here is an example format:
 
 #### 1. Creating a new user
 
+<details>
+ <summary><code>POST</code> <code><b>/add_user</b></code> <code>(Creates new user in database)</code></summary>
+
 >|name        | data type | description                                               |
 >|-----------|------------|----------------------------------------------------------|
 >|  username  | string  | user name  | 
@@ -35,3 +38,4 @@ Here is an example format:
 >| 201  | text  | User added successfully, Please login  |
 >|  400 | text  | UserID already exist  | 
 
+</details>
