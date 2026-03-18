@@ -27,8 +27,9 @@ We are using the latest current Python version (**3.14.3**).
 
 Contains three collections: User, Project, HardwareSet
 
-Structure of User entry (unique key: userID):
 ```
+Structure of User entry (unique key: **userID**):
+
 User = {
     'username': username,
     'userId': userId,
@@ -38,7 +39,8 @@ User = {
 }
 ```
 ```
-Structure of Project entry (unique key: projectID):
+Structure of Project entry (unique key: **projectID**):
+
 Project = {
     'projectName': projectName,
     'projectId': projectId,
