@@ -39,7 +39,7 @@ User = {
 }
 ```
 ```
-Structure of Project entry (unique key: **projectID**):
+Structure of Project entry (unique key: projectID):
 
 Project = {
     'projectName': projectName,
