@@ -29,11 +29,17 @@ Contains three collections: User, Project, HardwareSet
 
 Structure of User entry:
 User = {
+
     'username': username,
+
     'userId': userId,
+
     'password': password,
+
     'projects': [project1_ID, project2_ID, ...]
+
     'hwList': [hw1_ID, hw2_ID, ...]
+
 }
 
 
