@@ -24,7 +24,9 @@ We are using the latest current Python version (**3.14.3**).
    pip install -r requirements.txt
    ```
 ## Database
-'''
+
+Contains three collections: User, Project, HardwareSet
+
 Structure of User entry:
 User = {
     'username': username,
@@ -33,7 +35,7 @@ User = {
     'projects': [project1_ID, project2_ID, ...]
     'hwList': [hw1_ID, hw2_ID, ...]
 }
-'''
+
 
 # Frontend Setup
 We use NPM for JavaScript package management and Vite for our build tool.
