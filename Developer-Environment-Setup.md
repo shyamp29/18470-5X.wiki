@@ -28,20 +28,15 @@ We are using the latest current Python version (**3.14.3**).
 Contains three collections: User, Project, HardwareSet
 
 Structure of User entry:
+```
 User = {
-
     'username': username,
-
     'userId': userId,
-
     'password': password,
-
     'projects': [project1_ID, project2_ID, ...]
-
     'hwList': [hw1_ID, hw2_ID, ...]
-
 }
-
+```
 
 # Frontend Setup
 We use NPM for JavaScript package management and Vite for our build tool.
