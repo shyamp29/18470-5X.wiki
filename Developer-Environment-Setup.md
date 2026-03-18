@@ -27,7 +27,7 @@ We are using the latest current Python version (**3.14.3**).
 
 Contains three collections: User, Project, HardwareSet
 
-Structure of User entry:
+Structure of User entry (unique key: userID):
 ```
 User = {
     'username': username,
@@ -35,6 +35,16 @@ User = {
     'password': password,
     'projects': [project1_ID, project2_ID, ...]
     'hwList': [hw1_ID, hw2_ID, ...]
+}
+```
+```
+Structure of Project entry (unique key: projectID):
+Project = {
+    'projectName': projectName,
+    'projectId': projectId,
+    'description': description,
+    'hwSets': {HW1: 0, HW2: 10, ...},
+    'users': [user1, user2, ...]
 }
 ```
 
