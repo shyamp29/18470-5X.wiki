@@ -28,7 +28,7 @@ We are using the latest current Python version (**3.14.3**).
 Contains three collections: User, Project, HardwareSet
 
 ```
-Structure of User entry (unique key: **userID**):
+Structure of User entry (unique key: <b>userID</b>):
 
 User = {
     'username': username,
