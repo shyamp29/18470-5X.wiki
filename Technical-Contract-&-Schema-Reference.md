@@ -13,7 +13,9 @@ Stores authentication credentials. Passwords must never be stored in plaintext.
 | Field | Type | Constraints | Notes |
 |-------|------|-------------|-------|
 | `_id` | ObjectId | Auto-generated | MongoDB primary key — do not expose in API responses |
-| `userid` | String | Required, Unique, Indexed | Case-insensitive username; used as the login identifier |
+| `userId` | String | Required, Unique, Indexed | Case-insensitive userID; used as the login identifier |
+| `userName` | String | Required | Case-insensitive username |
+| `emailId` | String | Required | Case-insensitive emailID|
 | `passwordHash` | String | Required | bcrypt hash (salt rounds ≥ 10); raw password must never be stored |
 | `createdAt` | Date | Required, Default: now() | ISO 8601 timestamp set on document creation |
 | `projects` | Array\[String\] | Default: `[]` | List of `projectID` strings this user has joined or created |
@@ -27,13 +29,14 @@ Each project is owned by at least one user and tracks per-project hardware usage
 | Field | Type | Constraints | Notes |
 |-------|------|-------------|-------|
 | `_id` | ObjectId | Auto-generated | Internal MongoDB key |
-| `projectID` | String | Required, Unique, Indexed | Human-readable unique code provided at project creation |
+| `projectId` | String | Required, Unique, Indexed | Human-readable unique code provided at project creation |
 | `name` | String | Required | Display name shown in the UI |
 | `description` | String | Optional, Default: `""` | Free-text description entered during project creation |
 | `ownerUserid` | String | Required | `userid` of the user who created the project |
 | `members` | Array\[String\] | Default: `[]` | Array of `userid`s that have access to this project |
 | `checkedOut` | Object | Default: `{ HWSet1: 0, HWSet2: 0 }` | Tracks units currently borrowed per hardware set for this project |
 | `createdAt` | Date | Required, Default: now() | ISO 8601 creation timestamp |
+|`updatedAt`  | Date | Optional, Default: now() | ISO 8601 creation timestamp |
 
 ## Collection: hardwareSets
 Hardware capacity is a global quantity shared across all user projects. Only two sets are required for the MVP (HWSet1, HWSet2) but the schema supports additional sets.
@@ -54,11 +57,13 @@ All endpoints are prefixed with /api. Requests and responses use JSON. The Autho
 ## Auth Endpoints
 | Method | Endpoint | Purpose | Request Body | Response |
 |--------|----------|---------|--------------|----------|
-| `POST` | `/api/users/register` | Create new user account | ` account{ "userName", "email", "password" }` | `{ "message", "userid" }` |
-| `POST` | `/api/users/login` | Authenticate user, return token | `{ "userid", "password" }` | `{ "token", "userId", "userName" }` |
+| `POST` | `/api/users/register` | Create new user account | ` account{ "userId", "userName", "email", "password" }` | `{ "message"}` |
+| `POST` | `/api/users/login` | Authenticate user, return token (**we don't need to generate a session token**)| `{ "userId", "password" }` | `{ "token", "userid", "username" }` |
 | `POST` | `/api/users/logout` | Invalidate session token | Bearer token (header) | `{ "message" }` |
 | `POST` | `/api/users/forgot-id` | passwordSend password reset link to email | `{ "email" }` | `{ "message" }` |
 | `POST` | `/api/users/forgot-password` | passwordSend password reset link to email | `{ "email" }` | `{ "message" }` |
+| `POST` | `/api/users/reset-password` | Reset password | `{ "oldPassword", "newPassword" }` | `{ "message" }` |
+
 
 ## Field mapping from frontend state:
 | Frontend State | Field | Sent To |
@@ -81,7 +86,7 @@ All endpoints are prefixed with /api. Requests and responses use JSON. The Autho
 ## Project Endpoints
 | Method | Endpoint | Purpose | Request Body | Response |
 |--------|----------|---------|--------------|----------|
-| `POST` | `/api/projects/create` | Create a new project | `{ "projectID", "name", "description" }` | `{ "projectID", "name" }` |
+| `POST` | `/api/projects/create` | Create a new project | `{ "projectId", "name", "description" }` | `{ "message", "projectID", "name" }` |
 | `GET` | `/api/projects/:projectID` | Get project details + HW usage | `projectID` in URL path | `{ "project", checkedOut }` |
 | `POST` | `/api/projects/join` | Add current user to a project | `{ "projectID" }` | `{ "message" }` |
 | `GET` | `/api/projects/` | List all projects for auth user | Bearer token (header) | `[{ projectID, name, ... }]` |
