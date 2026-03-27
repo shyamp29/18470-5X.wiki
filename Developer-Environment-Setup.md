@@ -21,7 +21,7 @@ We are using the latest current Python version (**3.14.3**).
    * *Windows:* `venv\Scripts\activate.bat`
 4. **Install Dependencies:**
    ```bash
-   pip install -r requirements.txt
+   pip install flask flask-cors pymongo
    ```
 ## Database
 
