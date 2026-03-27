@@ -87,11 +87,11 @@ All endpoints are prefixed with /api. Requests and responses use JSON. The Autho
 | Method | Endpoint | Purpose | Request Body | Response |
 |--------|----------|---------|--------------|----------|
 | `POST` | `/api/projects/create` | Create a new project | `{ "projectId", "name", "description" }` | `{ "message", "projectID", "name" }` |
-| `GET` | `/api/projects/:projectId` | Get project details + HW usage | `{ `projectId` in URL path` | `{ projectID, name, description, ownerUserid, checkedOut, members, createdAt, updatedAt} ` |
-| `POST` | `/api/projects/add_user_to_project` | Add the user to a project | `{ "projectId", "userId" }` | `{ "message" }` |
-| `GET` | `/api/projects/` | List all projects for auth user | Bearer token (header) | `[{ projectID1, name, description, ownerUserid, checkedOut, members, createdAt, updatedAt}, { projectID2, name, description ... }]` |
-| `POST` | `/api/projects/checkout` | Check out units for a project | `{ "projectID", "setName", "qty" }` | `{"message",  availability, checkedOut, error }` |
-| `POST` | `/api/projects/checkin` | Return units from a project | `{ "projectID", "setName", "qty" }` | `{ "message", availability, checkedIn, error }` |
+| `GET` | `/api/projects/:projectId` | Get project details + HW usage | `{ `projectId` in URL path` | `{ "message", "project": {projectID, name, description, ownerUserid, checkedOut, members, createdAt, updatedAt}} ` |
+| `POST` | `/api/projects/add_user_to_project` | Add the user to a project (only OwnerUserId can add other users) | `{ "projectId", "userId" }` | `{ "message" }` |
+| `GET` | `/api/projects/` | List all projects for auth user | Bearer token (header) | `{"message":, "projectsList" [{ projectID:, name:, description:, ownerUserid, checkedOut, members, createdAt, updatedAt}, ]` |
+| `POST` | `/api/projects/checkout` | Check out units for a project | `{ "projectID", "setName", "qty" }` | `{"message",  "availability", "checkedOut", "error" }` |
+| `POST` | `/api/projects/checkin` | Return units from a project | `{ "projectID", "setName", "qty" }` | `{ "message", "availability", "checkedIn", "error" }` |
 
 
 ## Hardware Resource Endpoints
@@ -100,6 +100,8 @@ All endpoints are prefixed with /api. Requests and responses use JSON. The Autho
 |--------|----------|---------|--------------|----------|
 | `GET` | `/api/hardware/` | Get capacity & availability of all HW sets | None | `[{ setName1, capacity, availability, checkedOutBy }, { setName2, capacity, availability, checkedOutBy }]` |
 | `GET` | `/api/hardware/:setName` | Get one HW set's status | `setName` in URL path | `{ setName, capacity, availability, checkedOutBy }` |
+| `POST` | `/api/hardware/create` | Create new hardware set with initializing capacity | `{ setName, capacity}` | `{ message }` |
+| `POST` | `/api/hardware/add_capacity` | Add more units to the hardware set | `{ setName, capacity}` | `{ message }` |
 
 - **Checkout:** if `qty > availability`, check out only the available amount and include `error: -1` in the response body (HTTP `206 Partial Content`).
 - **Check-in:** if `qty > project's checkedOut` for that set, reject entirely and return `error: -1` (HTTP `400 Bad Request`). No partial check-ins.
