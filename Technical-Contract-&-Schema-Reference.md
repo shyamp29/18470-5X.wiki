@@ -87,19 +87,19 @@ All endpoints are prefixed with /api. Requests and responses use JSON. The Autho
 | Method | Endpoint | Purpose | Request Body | Response |
 |--------|----------|---------|--------------|----------|
 | `POST` | `/api/projects/create` | Create a new project | `{ "projectId", "name", "description" }` | `{ "message", "projectID", "name" }` |
-| `GET` | `/api/projects/:projectID` | Get project details + HW usage | `projectID` in URL path | `{ "project", checkedOut }` |
-| `POST` | `/api/projects/join` | Add current user to a project | `{ "projectID" }` | `{ "message" }` |
-| `GET` | `/api/projects/` | List all projects for auth user | Bearer token (header) | `[{ projectID, name, ... }]` |
+| `GET` | `/api/projects/:projectId` | Get project details + HW usage | `{ `projectId` in URL path` | `{ projectID, name, description, ownerUserid, checkedOut, members, createdAt, updatedAt} ` |
+| `POST` | `/api/projects/add_user_to_project` | Add the user to a project | `{ "projectId", "userId" }` | `{ "message" }` |
+| `GET` | `/api/projects/` | List all projects for auth user | Bearer token (header) | `[{ projectID1, name, description, ownerUserid, checkedOut, members, createdAt, updatedAt}, { projectID2, name, description ... }]` |
+| `POST` | `/api/projects/checkout` | Check out units for a project | `{ "projectID", "setName", "qty" }` | `{"message",  availability, checkedOut, error }` |
+| `POST` | `/api/projects/checkin` | Return units from a project | `{ "projectID", "setName", "qty" }` | `{ "message", availability, checkedIn, error }` |
 
 
 ## Hardware Resource Endpoints
 
 | Method | Endpoint | Purpose | Request Body | Response |
 |--------|----------|---------|--------------|----------|
-| `GET` | `/api/hardware/` | Get capacity & availability of all HW sets | None | `[{ setName, capacity, availability }]` |
-| `GET` | `/api/hardware/:setName` | Get one HW set's status | `setName` in URL path | `{ setName, capacity, availability }` |
-| `POST` | `/api/hardware/checkout` | Check out units for a project | `{ "projectID", "setName", "qty" }` | `{ availability, checkedOut, error }` |
-| `POST` | `/api/hardware/checkin` | Return units from a project | `{ "projectID", "setName", "qty" }` | `{ availability, checkedOut, error }` |
+| `GET` | `/api/hardware/` | Get capacity & availability of all HW sets | None | `[{ setName1, capacity, availability, checkedOutBy }, { setName2, capacity, availability, checkedOutBy }]` |
+| `GET` | `/api/hardware/:setName` | Get one HW set's status | `setName` in URL path | `{ setName, capacity, availability, checkedOutBy }` |
 
 - **Checkout:** if `qty > availability`, check out only the available amount and include `error: -1` in the response body (HTTP `206 Partial Content`).
 - **Check-in:** if `qty > project's checkedOut` for that set, reject entirely and return `error: -1` (HTTP `400 Bad Request`). No partial check-ins.
