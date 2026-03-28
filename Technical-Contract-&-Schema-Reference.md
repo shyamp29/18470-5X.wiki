@@ -10,15 +10,15 @@ The backend team will stand up a mock MongoDB instance for Sprint 1. All three c
 ## Collection: users
 Stores authentication credentials. Passwords must never be stored in plaintext.
 
-| Field | Type | Constraints | Notes |
+|Field | Type | Constraints | Notes |
 |-------|------|-------------|-------|
 | `_id` | ObjectId | Auto-generated | MongoDB primary key — do not expose in API responses |
-| `userId` | String | Required, Unique, Indexed | Case-insensitive userID; used as the login identifier |
-| `userName` | String | Required | Case-insensitive username |
-| `emailId` | String | Required | Case-insensitive emailID|
-| `passwordHash` | String | Required | bcrypt hash (salt rounds ≥ 10); raw password must never be stored |
-| `createdAt` | Date | Required, Default: now() | ISO 8601 timestamp set on document creation |
-| `projects` | Array\[String\] | Default: `[]` | List of `projectID` strings this user has joined or created |
+| `userid` | String | Required, Unique, Indexed | Case-insensitive userid; used as the login identifier |
+| `username` | String | Required | Case-insensitive username |
+| `emailid` | String | Required | Case-insensitive emailid|
+| `passwordhash` | String | Required | bcrypt hash (salt rounds ≥ 10); raw password must never be stored |
+| `createdat` | Date | Required, Default: now() | ISO 8601 timestamp set on document creation |
+| `projects` | Array\[String\] | Default: `[]` | List of `projectid` strings this user has joined or created |
 
 Security note: Use bcrypt with a minimum cost factor of 10. The backend team is responsible for implementing salting and hashing.
 
@@ -29,14 +29,14 @@ Each project is owned by at least one user and tracks per-project hardware usage
 | Field | Type | Constraints | Notes |
 |-------|------|-------------|-------|
 | `_id` | ObjectId | Auto-generated | Internal MongoDB key |
-| `projectId` | String | Required, Unique, Indexed | Human-readable unique code provided at project creation |
+| `projectid` | String | Required, Unique, Indexed | Human-readable unique code provided at project creation |
 | `name` | String | Required | Display name shown in the UI |
 | `description` | String | Optional, Default: `""` | Free-text description entered during project creation |
-| `ownerUserid` | String | Required | `userid` of the user who created the project |
+| `owneruserid` | String | Required | `userid` of the user who created the project |
 | `members` | Array\[String\] | Default: `[]` | Array of `userid`s that have access to this project |
-| `checkedOut` | Object | Default: `{ HWSet1: 0, HWSet2: 0 }` | Tracks units currently borrowed per hardware set for this project |
-| `createdAt` | Date | Required, Default: now() | ISO 8601 creation timestamp |
-|`updatedAt`  | Date | Optional, Default: now() | ISO 8601 creation timestamp |
+| `checkedout` | Object | Default: `{ hwset1: 0, hwset2: 0 }` | Tracks units currently borrowed per hardware set for this project |
+| `createdat` | Date | Required, Default: now() | ISO 8601 creation timestamp |
+| `updatedat` | Date | Optional, Default: now() | ISO 8601 creation timestamp |
 
 ## Collection: hardwareSets
 Hardware capacity is a global quantity shared across all user projects. Only two sets are required for the MVP (HWSet1, HWSet2) but the schema supports additional sets.
@@ -44,10 +44,10 @@ Hardware capacity is a global quantity shared across all user projects. Only two
 | Field | Type | Constraints | Notes |
 |-------|------|-------------|-------|
 | `_id` | ObjectId | Auto-generated | Internal MongoDB key |
-| `setName` | String | Required, Unique, Indexed | e.g. `"HWSet1"`, `"HWSet2"` — used as reference key across collections |
+| `setname` | String | Required, Unique, Indexed | e.g. `"hwset1"`, `"hwset2"` — used as reference key across collections |
 | `capacity` | Integer | Required, ≥ 0 | Total units that exist in the system (global, not per-project) |
 | `availability` | Integer | Required, ≥ 0 | Units currently available for checkout; must satisfy: `availability ≤ capacity` |
-| `checkedOutBy` | Object | Default: `{}` | Map of `{ projectID: qty }` for audit/reporting; sum must equal `capacity − availability` |
+| `checkedoutby` | Object | Default: `{}` | Map of `{ projectid: qty }` for audit/reporting; sum must equal `capacity − availability` |
 
 Invariant: For every HardwareSet document, availability + SUM(checkedOutBy.values) == capacity must always hold. The backend is responsible for enforcing this atomically.
  
@@ -57,23 +57,22 @@ All endpoints are prefixed with /api. Requests and responses use JSON. The Autho
 ## Auth Endpoints
 | Method | Endpoint | Purpose | Request Body | Response |
 |--------|----------|---------|--------------|----------|
-| `POST` | `/api/users/register` | Create new user account | ` account{ "userId", "userName", "email", "password" }` | `{ "message"}` |
-| `POST` | `/api/users/login` | Authenticate user, return token (**we don't need to generate a session token**)| `{ "userId", "password" }` | `{ "token", "userid", "username" }` |
+| `POST` | `/api/users/register` | Create new user account | ` account{ "userid", "username", "email", "password" }` | `{ "message"}` |
+| `POST` | `/api/users/login` | Authenticate user, return token | `{ "userid", "password" }` | `{ "token", "userid", "username" }` |
 | `POST` | `/api/users/logout` | Invalidate session token | Bearer token (header) | `{ "message" }` |
-| `POST` | `/api/users/forgot-id` | passwordSend password reset link to email | `{ "email" }` | `{ "message" }` |
-| `POST` | `/api/users/forgot-password` | passwordSend password reset link to email | `{ "email" }` | `{ "message" }` |
-| `POST` | `/api/users/reset-password` | Reset password | `{ "oldPassword", "newPassword" }` | `{ "message" }` |
-
+| `POST` | `/api/users/forgot-id` | Send password reset link to email | `{ "email" }` | `{ "message" }` |
+| `POST` | `/api/users/forgot-password` | Send password reset link to email | `{ "email" }` | `{ "message" }` |
+| `POST` | `/api/users/reset-password` | Reset password | `{ "oldpassword", "newpassword" }` | `{ "message" }` |
 
 ## Field mapping from frontend state:
 | Frontend State | Field | Sent To |
 |----------------|-------|---------|
-| signupProps.userName | `userName` | POST /register |
-| signupProps.email | `email` | POST /register POST / forgot-id and POST /forgot-password | 
+| signupProps.userName | `username` | POST /register |
+| signupProps.email | `email` | POST /register, POST /forgot-id, POST /forgot-password | 
 | signupProps.password | `password` | POST /register | 
 | signupProps.confirmPassword | — | Client-side validation only, never sent |
-| loginProps.userId | `userId` | POST /login | 
-| loginProps.password | password | POST /login |
+| loginProps.userId | `userid` | POST /login | 
+| loginProps.password | `password` | POST /login |
 | email (forgot password state) | `email` | POST /forgot-password|
 
 
@@ -86,22 +85,21 @@ All endpoints are prefixed with /api. Requests and responses use JSON. The Autho
 ## Project Endpoints
 | Method | Endpoint | Purpose | Request Body | Response |
 |--------|----------|---------|--------------|----------|
-| `POST` | `/api/projects/create` | Create a new project | `{ "projectId", "name", "description" }` | `{ "message", "projectID", "name" }` |
-| `GET` | `/api/projects/:projectId` | Get project details + HW usage | `{ `projectId` in URL path` | `{ "message", "project": {projectID, name, description, ownerUserid, checkedOut, members, createdAt, updatedAt}} ` |
-| `POST` | `/api/projects/add_user_to_project` | Add the user to a project (only OwnerUserId can add other users) | `{ "projectId", "userId" }` | `{ "message" }` |
-| `GET` | `/api/projects/` | List all projects for auth user | Bearer token (header) | `{"message":, "projectsList" [{ projectID:, name:, description:, ownerUserid, checkedOut, members, createdAt, updatedAt}, ]` |
-| `POST` | `/api/projects/checkout` | Check out units for a project | `{ "projectID", "setName", "qty" }` | `{"message",  "availability", "checkedOut", "error" }` |
-| `POST` | `/api/projects/checkin` | Return units from a project | `{ "projectID", "setName", "qty" }` | `{ "message", "availability", "checkedIn", "error" }` |
-
+| `POST` | `/api/projects/create` | Create a new project | `{ "projectid", "name", "description" }` | `{ "message", "projectid", "name" }` |
+| `GET` | `/api/projects/:projectid` | Get project details + HW usage | `{ "projectid" in URL path }` | `{ "message", "project": {projectid, name, description, owneruserid, checkedout, members, createdat, updatedat}} ` |
+| `POST` | `/api/projects/add_user_to_project` | Add the user to a project (only owneruserid can add other users) | `{ "projectid", "userid" }` | `{ "message" }` |
+| `GET` | `/api/projects/` | List all projects for auth user | Bearer token (header) | `{"message":, "projectslist" [{ projectid:, name:, description:, owneruserid, checkedout, members, createdat, updatedat}, ]` |
+| `POST` | `/api/projects/checkout` | Check out units for a project | `{ "projectid", "setname", "qty" }` | `{"message", "availability", "checkedout", "error" }` |
+| `POST` | `/api/projects/checkin` | Return units from a project | `{ "projectid", "setname", "qty" }` | `{ "message", "availability", "checkedin", "error" }` |
 
 ## Hardware Resource Endpoints
 
 | Method | Endpoint | Purpose | Request Body | Response |
 |--------|----------|---------|--------------|----------|
-| `GET` | `/api/hardware/` | Get capacity & availability of all HW sets | None | `[{ setName1, capacity, availability, checkedOutBy }, { setName2, capacity, availability, checkedOutBy }]` |
-| `GET` | `/api/hardware/:setName` | Get one HW set's status | `setName` in URL path | `{ setName, capacity, availability, checkedOutBy }` |
-| `POST` | `/api/hardware/create` | Create new hardware set with initializing capacity | `{ setName, capacity}` | `{ message }` |
-| `POST` | `/api/hardware/add_capacity` | Add more units to the hardware set | `{ setName, capacity}` | `{ message }` |
+| `GET` | `/api/hardware/` | Get capacity & availability of all HW sets | None | `[{ setname1, capacity, availability, checkedoutby }, { setname2, capacity, availability, checkedoutby }]` |
+| `GET` | `/api/hardware/:setname` | Get one HW set's status | `setname` in URL path | `{ setname, capacity, availability, checkedoutby }` |
+| `POST` | `/api/hardware/create` | Create new hardware set with initializing capacity | `{ "setname", "capacity"}` | `{ "message" }` |
+| `POST` | `/api/hardware/add_capacity` | Add more units to the hardware set | `{ "setname", "capacity"}` | `{ "message" }` |
 
 - **Checkout:** if `qty > availability`, check out only the available amount and include `error: -1` in the response body (HTTP `206 Partial Content`).
 - **Check-in:** if `qty > project's checkedOut` for that set, reject entirely and return `error: -1` (HTTP `400 Bad Request`). No partial check-ins.
@@ -112,11 +110,11 @@ All endpoints are prefixed with /api. Requests and responses use JSON. The Autho
 | HTTP Code | Scenario | Example Response Body |
 |-----------|----------|-----------------------|
 | `200 OK` | Successful operation | `{ "message": "Success", "data": { ... } }` |
-| `206 Partial` | Partial checkout (qty capped) | `{ "checkedOut": 5, "requested": 10, "error": -1 }` |
+| `206 Partial` | Partial checkout (qty capped) | `{ "checkedout": 5, "requested": 10, "error": -1 }` |
 | `400 Bad Request` | Validation error or over-checkin | `{ "error": "Cannot check in more than checked out" }` |
 | `401 Unauthorized` | Missing or invalid token | `{ "error": "Authentication required" }` |
 | `404 Not Found` | Resource does not exist | `{ "error": "Project not found" }` |
-| `409 Conflict` | Duplicate `userid`, `email` or `projectID` | `{ "error": "userName already exists" }` |
+| `409 Conflict` | Duplicate `userid`, `email` or `projectid` | `{ "error": "username already exists" }` |
 | `500 Server Error` | Unexpected failure | `{ "error": "Internal server error" }` |
 
 ---
@@ -126,15 +124,15 @@ All endpoints are prefixed with /api. Requests and responses use JSON. The Autho
 | Page / Component | Purpose | Sprint 1 Target |
 |-----------------|---------|-----------------|
 | **Login / Register** | Sign-in form; New User pop-up modal for account creation | Functional by Sprint 1 |
-| **Project Dashboard** | Create New Project form (name, description, projectID); Use Existing Project entry | Mockup rendered in React |
-| **Resource Management** | Table showing HWSet1 & HWSet2 capacity, availability, request qty; Checkin / Checkout buttons | Static layout only |
+| **Project Dashboard** | Create New Project form (name, description, projectid); Use Existing Project entry | Mockup rendered in React |
+| **Resource Management** | Table showing hwset1 & hwset2 capacity, availability, request qty; Checkin / Checkout buttons | Static layout only |
 | **Navigation / Header** | Top-level navigation linking between pages | Basic nav bar |
 
 # Data Consumed from API
 
 - `GET /api/hardware/` — populate the capacity and availability columns in the Resource Management table.
-- `POST /api/users/login` — receive and store auth token in React state (or context); redirect to Project Dashboard.
-- `GET /api/projects/` — populate the Existing Projects list/dropdown after login.
+- `POST /api/users/login` — receive and store auth token in React state; redirect to Project Dashboard.
+- `GET /api/projects/` — populate the Existing Projects list after login.
 - `POST /api/hardware/checkout` & `checkin` — triggered by Checkout / Checkin buttons; refresh availability display on response.
 
 ---
