@@ -60,8 +60,7 @@ All endpoints are prefixed with /api. Requests and responses use JSON. The Autho
 | `POST` | `/api/users/register` | Create new user account | ` account{ "userid", "username", "email", "password" }` | `{ "message"}` |
 | `POST` | `/api/users/login` | Authenticate user, return token | `{ "userid", "password" }` | `{ "token", "userid", "username" }` |
 | `POST` | `/api/users/logout` | Invalidate session token | Bearer token (header) | `{ "message" }` |
-| `POST` | `/api/users/forgot-id` | Send password reset link to email | `{ "email" }` | `{ "message" }` |
-| `POST` | `/api/users/forgot-password` | Send password reset link to email | `{ "email" }` | `{ "message" }` |
+| `POST` | `/api/users/forgot-password` | userid and username | `{ "userid", "username" }` | `{ "message" }` |
 | `POST` | `/api/users/reset-password` | Reset password | `{ "oldpassword", "newpassword" }` | `{ "message" }` |
 
 ## Field mapping from frontend state:
