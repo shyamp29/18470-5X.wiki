@@ -91,6 +91,9 @@ All endpoints are prefixed with /api. Requests and responses use JSON. The Autho
 | `POST` | `/api/projects/checkout` | Check out units for a project | `{ "projectid", "setname", "qty" }` | `{"message", "availability", "checkedout", "error" }` |
 | `POST` | `/api/projects/checkin` | Return units from a project | `{ "projectid", "setname", "qty" }` | `{ "message", "availability", "checkedin", "error" }` |
 
+| `POST` | `/api/projects/close_project` | Project Owner to close a project and return all the checked-out hardware | `{ "projectid" }` | `{ "message" }` |
+| `POST` | `/api/projects/leave_project` | A project member can leave a project  | `{ "projectid" }` | `{ "message" }` |
+
 ## Hardware Resource Endpoints
 
 | Method | Endpoint | Purpose | Request Body | Response |
