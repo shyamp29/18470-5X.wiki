@@ -60,20 +60,18 @@ All endpoints are prefixed with /api. Requests and responses use JSON. The Autho
 | `POST` | `/api/users/register` | Create new user account | ` account{ "userid", "username", "email", "password" }` | `{ "message"}` |
 | `POST` | `/api/users/login` | Authenticate user, return token | `{ "userid", "password" }` | `{ "token", "userid", "username" }` |
 | `POST` | `/api/users/logout` | Invalidate session token | Bearer token (header) | `{ "message" }` |
-| `POST` | `/api/users/forgot-password` | userid and username | `{ "userid", "username" }` | `{ "message" }` |
 | `POST` | `/api/users/reset-password` | Reset password | `{ "oldpassword", "newpassword" }` | `{ "message" }` |
+| `POST` | `/api/users/verify` | checks if userid and username match | `{ "userid", "username" }` | `{ "message" }` |
+| `POST` | `/api/users/change-password` | changes password | `{ "password" }` | `{ "message" }` |
 
 ## Field mapping from frontend state:
 | Frontend State | Field | Sent To |
 |----------------|-------|---------|
 | signupProps.userName | `username` | POST /register |
-| signupProps.email | `email` | POST /register, POST /forgot-id, POST /forgot-password | 
 | signupProps.password | `password` | POST /register | 
 | signupProps.confirmPassword | — | Client-side validation only, never sent |
 | loginProps.userId | `userid` | POST /login | 
 | loginProps.password | `password` | POST /login |
-| email (forgot password state) | `email` | POST /forgot-password|
-
 
 - `confirmPassword` must equal `password` on the client before the register request is fired; backend does not receive or validate it.
 - Register hashes the password with bcrypt before storing — the raw password is discarded immediately.
@@ -90,8 +88,7 @@ All endpoints are prefixed with /api. Requests and responses use JSON. The Autho
 | `GET` | `/api/projects/` | List all projects for auth user | Bearer token (header) | `{"message":, "projectslist" [{ projectid:, name:, description:, owneruserid, checkedout, members, createdat, updatedat}, ]` |
 | `POST` | `/api/projects/checkout` | Check out units for a project | `{ "projectid", "setname", "qty" }` | `{"message", "availability", "checkedout", "error" }` |
 | `POST` | `/api/projects/checkin` | Return units from a project | `{ "projectid", "setname", "qty" }` | `{ "message", "availability", "checkedin", "error" }` |
-
-| `POST` | `/api/projects/close_project` | Project Owner to close a project and return all the checked-out hardware | `{ "projectid" }` | `{ "message" }` |
+| `POST` | `/api/projects/close_project` | Project Owner to close a project and return all the checked-out hardware | `{ "projectid" }` | `{ "message" }` 
 | `POST` | `/api/projects/leave_project` | A project member can leave a project  | `{ "projectid" }` | `{ "message" }` |
 
 ## Hardware Resource Endpoints
